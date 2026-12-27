@@ -87,7 +87,7 @@ loader.parse(buf.buffer,'./',gltf=>{
   const merged=mergeGeometries(g,false);if(!merged)continue;
   const mesh=new THREE.Mesh(merged,m);mesh.frustumCulled=false;mesh.renderOrder=m.transparent?2:0;scene.add(mesh);
  }
- carve();
+ carve();window.__boxes=boxes;window.__R=R;
  addPeople().catch(()=>{});
  bar.style.width='100%';
  const go=document.getElementById('go');go.style.display='block';
