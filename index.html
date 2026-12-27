@@ -22,8 +22,9 @@ canvas{display:block;width:100%;height:100%}
 </style>
 <div id="load"><b>RED LODGE</b><div id="bar"><i></i></div><button id="go">GİR</button></div>
 <style>
+html,body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2}
-#stick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:1px solid rgba(121,37,43,.6);background:rgba(240,237,230,.3);display:none}
+#stick{position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:1px solid rgba(121,37,43,.6);background:rgba(240,237,230,.3);display:none}
 #knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(121,37,43,.75)}
 #logo{position:absolute;top:calc(16px + env(safe-area-inset-top));left:20px;font-weight:300;letter-spacing:.38em;font-size:11px;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.5)}
 </style>
@@ -37,7 +38,7 @@ import {mergeGeometries} from './BufferGeometryUtils.js';
 import {clone as skClone} from './SkeletonUtils.js';
 const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 const renderer=new THREE.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
@@ -119,18 +120,21 @@ addEventListener('mouseup',()=>drag=null);
 addEventListener('mousemove',e=>{if(touch||!started||!drag)return;yaw-=(e.clientX-drag[0])*0.0035;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag[1])*0.0035));drag=[e.clientX,e.clientY]});
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 if(touch)stick.style.display='block';
-let sId=null,lId=null,sVec=[0,0],lLast=null;
-const sc=()=>{const r=stick.getBoundingClientRect();return [r.left+60,r.top+60]};
-function upd(t){const [cx,cy]=sc();let dx=t.clientX-cx,dy=t.clientY-cy;const d=Math.hypot(dx,dy),m=48;if(d>m){dx*=m/d;dy*=m/d}
+let sId=null,lId=null,sVec=[0,0],lLast=null,sC=[0,0];
+function setStick(cx,cy){sC=[cx,cy];stick.style.left=(cx-60)+'px';stick.style.top=(cy-60)+'px';stick.style.bottom='auto'}
+function upd(t){let dx=t.clientX-sC[0],dy=t.clientY-sC[1];const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}
  knob.style.transform=`translate(${dx}px,${dy}px)`;sVec=[dx/m,dy/m]}
-addEventListener('touchstart',e=>{for(const t of e.changedTouches){const [cx,cy]=sc();
- if(sId===null&&Math.hypot(t.clientX-cx,t.clientY-cy)<95){sId=t.identifier;upd(t)}
- else if(lId===null){lId=t.identifier;lLast=[t.clientX,t.clientY]}}},{passive:false});
-addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
+function resetStick(){sId=null;sVec=[0,0];knob.style.transform='translate(0,0)'}
+const alive=e=>{const ids=[...e.touches].map(t=>t.identifier);if(sId!==null&&!ids.includes(sId))resetStick();if(lId!==null&&!ids.includes(lId))lId=null};
+addEventListener('touchstart',e=>{if(!started)return;e.preventDefault();alive(e);for(const t of e.changedTouches){
+ if(t.clientX<innerWidth*0.5&&sId===null){sId=t.identifier;setStick(Math.max(70,Math.min(innerWidth*0.5-70,t.clientX)),Math.max(70,Math.min(innerHeight-70,t.clientY)));upd(t)}
+ else if(t.clientX>=innerWidth*0.5&&lId===null){lId=t.identifier;lLast=[t.clientX,t.clientY]}}},{passive:false});
+addEventListener('touchmove',e=>{if(!started)return;e.preventDefault();for(const t of e.changedTouches){
  if(t.identifier===sId)upd(t);
  else if(t.identifier===lId){yaw-=(t.clientX-lLast[0])*0.0055;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-lLast[1])*0.0055));lLast=[t.clientX,t.clientY]}}},{passive:false});
-const end=e=>{for(const t of e.changedTouches){if(t.identifier===sId){sId=null;sVec=[0,0];knob.style.transform='translate(0,0)'}if(t.identifier===lId)lId=null}};
+const end=e=>{for(const t of e.changedTouches){if(t.identifier===sId)resetStick();if(t.identifier===lId)lId=null}alive(e)};
 addEventListener('touchend',end);addEventListener('touchcancel',end);
+addEventListener('blur',()=>{resetStick();lId=null});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 function blocked(x,z){const ix=Math.floor(x/CS),iz=Math.floor(z/CS);
  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=cells.get((ix+dx)+','+(iz+dz));if(!a)continue;
