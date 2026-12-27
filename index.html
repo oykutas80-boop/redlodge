@@ -71,7 +71,7 @@ loader.parse(buf.buffer,'./',gltf=>{
   const m=Array.isArray(o.material)?o.material[0]:o.material;
   if(w<0.8&&d<0.8&&h<0.8&&bb.min.y<0.15&&bb.min.x>-23.6&&bb.max.x<-21.4&&bb.min.z>2.2&&bb.max.z<5.0)return;
   const mn=m.name||'';
-  const skipCol=/kemer|mem_|p199/i.test(mn)||(w>6&&d>1.2&&w*d>12);
+  const skipCol=/kemer|mem_|p199/i.test(mn)||(w>6&&d>1.2&&w*d>12)||(Math.min(w,d)<0.8&&bb.min.x>-21.6&&bb.max.x<-11.2&&bb.min.z>-3.3&&bb.max.z<6.5);
   if(!skipCol&&bb.max.y>0.2&&bb.min.y<1.7&&w*d<260&&h>0.12&&(w>0.05||d>0.05))addBox({minX:bb.min.x,maxX:bb.max.x,minZ:bb.min.z,maxZ:bb.max.z});
   if(m.name&&/mem_/i.test(m.name)){m.color&&m.color.set(0xc8201c);m.transparent=true;m.opacity=0.42;m.transmission=0;m.metalness=0;m.roughness=0.5;m.userData.mem=1}
   if(m.name&&/kemer/i.test(m.name)){m.color&&m.color.set(0x5a0b10)}
