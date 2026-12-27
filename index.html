@@ -70,6 +70,8 @@ loader.parse(buf.buffer,'./',gltf=>{
   const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z,h=bb.max.y-bb.min.y;
   if(bb.max.y>0.2&&bb.min.y<1.7&&w*d<260&&h>0.12&&(w>0.05||d>0.05))addBox({minX:bb.min.x,maxX:bb.max.x,minZ:bb.min.z,maxZ:bb.max.z});
   const m=Array.isArray(o.material)?o.material[0]:o.material;
+  if(m.name&&/mem_/i.test(m.name)){m.color&&m.color.set(0xc8201c);m.transparent=true;m.opacity=0.42;m.transmission=0;m.metalness=0;m.roughness=0.5;m.userData.mem=1}
+  if(m.name&&/kemer/i.test(m.name)){m.color&&m.color.set(0x5a0b10)}
   if(m.transparent)m.depthWrite=false;
   m.side=THREE.DoubleSide;
   for(const k of Object.keys(g.attributes)){if(!['position','normal','uv'].includes(k))g.deleteAttribute(k)}
