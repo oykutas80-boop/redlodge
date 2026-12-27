@@ -68,8 +68,11 @@ loader.parse(buf.buffer,'./',gltf=>{
   let g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
   g.computeBoundingBox();bb.copy(g.boundingBox);
   const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z,h=bb.max.y-bb.min.y;
-  if(bb.max.y>0.2&&bb.min.y<1.7&&w*d<260&&h>0.12&&(w>0.05||d>0.05))addBox({minX:bb.min.x,maxX:bb.max.x,minZ:bb.min.z,maxZ:bb.max.z});
   const m=Array.isArray(o.material)?o.material[0]:o.material;
+  if(w<0.8&&d<0.8&&h<0.8&&bb.min.y<0.15&&bb.min.x>-23.6&&bb.max.x<-21.4&&bb.min.z>2.2&&bb.max.z<5.0)return;
+  const mn=m.name||'';
+  const skipCol=/kemer|mem_|p199/i.test(mn)||(w>6&&d>1.2&&w*d>12);
+  if(!skipCol&&bb.max.y>0.2&&bb.min.y<1.7&&w*d<260&&h>0.12&&(w>0.05||d>0.05))addBox({minX:bb.min.x,maxX:bb.max.x,minZ:bb.min.z,maxZ:bb.max.z});
   if(m.name&&/mem_/i.test(m.name)){m.color&&m.color.set(0xc8201c);m.transparent=true;m.opacity=0.42;m.transmission=0;m.metalness=0;m.roughness=0.5;m.userData.mem=1}
   if(m.name&&/kemer/i.test(m.name)){m.color&&m.color.set(0x5a0b10)}
   if(m.transparent)m.depthWrite=false;
@@ -84,7 +87,7 @@ loader.parse(buf.buffer,'./',gltf=>{
   const merged=mergeGeometries(g,false);if(!merged)continue;
   const mesh=new THREE.Mesh(merged,m);mesh.frustumCulled=false;mesh.renderOrder=m.transparent?2:0;scene.add(mesh);
  }
- carve();window.__boxes=boxes;window.__R=R;
+ carve();
  addPeople().catch(()=>{});
  bar.style.width='100%';
  const go=document.getElementById('go');go.style.display='block';
